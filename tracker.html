@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bio-Hacker · Tracker 12 Semanas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #080C14;
+  --bg-base: #0D1117;
+  --bg-card: #131925;
+  --bg-card-hover: #1A2233;
+  --bg-elevated: #1E2A3F;
+  --border: #1E2A3F;
+  --border-light: #2A3A52;
+  --accent: #00E5A0;
+  --accent-dim: rgba(0,229,160,0.12);
+  --accent-mid: rgba(0,229,160,0.25);
+  --fire: #FF6B35;
+  --fire-dim: rgba(255,107,53,0.12);
+  --amber: #FFB800;
+  --amber-dim: rgba(255,184,0,0.12);
+  --red: #FF4757;
+  --red-dim: rgba(255,71,87,0.12);
+  --blue: #4C9AFF;
+  --blue-dim: rgba(76,154,255,0.12);
+  --text: #E8E6E3;
+  --text-mid: #9CA3AF;
+  --text-dim: #5C6370;
+  --text-ghost: #3A4250;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === NOISE TEXTURE OVERLAY === */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+
+/* === HEADER === */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+  position: relative;
+}
+
+.header-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.header-label::before, .header-label::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.header h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+.header h1 .accent { color: var(--accent); }
+.header h1 .fire { color: var(--fire); }
+
+.header-sub {
+  font-size: 15px;
+  color: var(--text-mid);
+  font-weight: 400;
+}
+
+/* === MASTER PROGRESS === */
+.master-progress {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.master-progress::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--fire));
+}
+
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.progress-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-mid);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.progress-pct {
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), #00C9FF);
+  transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+  position: relative;
+}
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 20px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+  border-radius: 0 4px 4px 0;
+}
+
+/* === STATS GRID === */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-icon {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.stat-value.green { color: var(--accent); }
+.stat-value.orange { color: var(--fire); }
+.stat-value.amber { color: var(--amber); }
+.stat-value.blue { color: var(--blue); }
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* === RUNNING JOURNEY === */
+.journey {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.journey-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-mid);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.journey-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.journey-dot {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  transition: all 0.3s;
+  position: relative;
+  cursor: default;
+}
+.journey-dot.done {
+  background: linear-gradient(90deg, var(--accent), #00C9FF);
+}
+.journey-dot.current {
+  background: var(--fire);
+  box-shadow: 0 0 10px rgba(255,107,53,0.5);
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 6px rgba(255,107,53,0.4); }
+  50% { box-shadow: 0 0 14px rgba(255,107,53,0.7); }
+}
+
+.journey-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.journey-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+.journey-label.active { color: var(--fire); font-weight: 700; }
+
+/* === BLOCK DIVIDER === */
+.block-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 32px 0 20px;
+}
+.block-divider::before, .block-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+.block-divider.b1::before, .block-divider.b1::after { background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.3; }
+.block-divider.b2::before, .block-divider.b2::after { background: linear-gradient(90deg, transparent, var(--fire), transparent); opacity: 0.3; }
+.block-divider.b3::before, .block-divider.b3::after { background: linear-gradient(90deg, transparent, var(--amber), transparent); opacity: 0.3; }
+
+.block-badge {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.block-badge.b1 { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-mid); }
+.block-badge.b2 { background: var(--fire-dim); color: var(--fire); border: 1px solid rgba(255,107,53,0.25); }
+.block-badge.b3 { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,184,0,0.25); }
+
+.block-meta {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  padding-left: 4px;
+}
+
+/* === WEEK CARD === */
+.week-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.week-card:hover { border-color: var(--border-light); }
+.week-card.active { border-color: var(--fire); }
+.week-card.completed { border-color: var(--accent); }
+
+.week-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+  user-select: none;
+}
+.week-header:hover { background: var(--bg-card-hover); }
+
+.week-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.week-number {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.week-card.active .week-number { background: var(--fire-dim); color: var(--fire); }
+.week-card.completed .week-number { background: var(--accent-dim); color: var(--accent); }
+
+.week-info h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.week-protocol {
+  font-size: 13px;
+  color: var(--text-mid);
+}
+
+.week-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.week-progress-mini {
+  display: flex;
+  gap: 3px;
+}
+.week-progress-mini .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  transition: background 0.2s;
+}
+.week-progress-mini .dot.done { background: var(--accent); }
+.week-progress-mini .dot.partial { background: var(--amber); }
+
+.chevron {
+  color: var(--text-dim);
+  transition: transform 0.3s;
+  font-size: 14px;
+}
+.week-card.open .chevron { transform: rotate(90deg); }
+
+.week-body {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 20px;
+}
+.week-card.open .week-body { display: block; }
+
+/* === DAY ROW === */
+.day-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(30,42,63,0.5);
+}
+.day-row:last-child { border-bottom: none; }
+
+.day-check {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-light);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.2s;
+  background: transparent;
+}
+.day-check:hover { border-color: var(--accent); background: var(--accent-dim); }
+.day-check.checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.day-check.checked::after {
+  content: '✓';
+  color: var(--bg-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.day-content { flex: 1; }
+
+.day-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.day-label.run { color: var(--accent); }
+.day-label.gym { color: var(--fire); }
+.day-label.tennis { color: var(--blue); }
+.day-label.rest { color: var(--text-dim); }
+
+.day-desc {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+
+.day-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-top: 6px;
+}
+.day-tag.zona2 { background: var(--accent-dim); color: var(--accent); }
+.day-tag.forca { background: var(--fire-dim); color: var(--fire); }
+.day-tag.match { background: var(--blue-dim); color: var(--blue); }
+
+/* === EXERCISE DETAIL === */
+.exercise-detail {
+  margin-top: 8px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-xs);
+  padding: 10px 14px;
+}
+.exercise-detail summary {
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+.exercise-detail summary:hover { color: var(--text-mid); }
+.exercise-detail[open] summary { margin-bottom: 8px; }
+
+.ex-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(30,42,63,0.4);
+}
+.ex-row:last-child { border-bottom: none; }
+.ex-name { color: var(--text); }
+.ex-sets { color: var(--text-dim); font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 12px; }
+
+/* === WEIGHT TRACKER === */
+.weight-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 32px;
+}
+
+.weight-input-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 16px;
+  margin-bottom: 20px;
+}
+
+.weight-input-row input {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  width: 120px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.weight-input-row input:focus { border-color: var(--accent); }
+.weight-input-row input::placeholder { color: var(--text-ghost); }
+
+.weight-input-row button {
+  background: var(--accent);
+  color: var(--bg-deep);
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.weight-input-row button:hover { background: #00ffb3; transform: translateY(-1px); }
+
+.weight-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 80px;
+  margin-top: 12px;
+}
+
+.weight-bar {
+  flex: 1;
+  background: var(--accent-dim);
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  position: relative;
+  transition: height 0.3s;
+  max-width: 40px;
+}
+.weight-bar:hover { background: var(--accent-mid); }
+
+.weight-bar-label {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--text-ghost);
+  white-space: nowrap;
+}
+
+.weight-bar-val {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--text-dim);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* === NOTES === */
+.notes-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.notes-section textarea {
+  width: 100%;
+  min-height: 100px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  resize: vertical;
+  outline: none;
+  margin-top: 12px;
+  transition: border-color 0.2s;
+}
+.notes-section textarea:focus { border-color: var(--accent); }
+.notes-section textarea::placeholder { color: var(--text-ghost); }
+
+/* === RESET BUTTON === */
+.reset-row {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.reset-btn {
+  background: none;
+  border: 1px solid var(--border-light);
+  color: var(--text-dim);
+  font-size: 12px;
+  padding: 8px 20px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+}
+.reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* === TABS === */
+.tabs-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 12px 20px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.tab-btn:hover { color: var(--text-mid); background: var(--bg-elevated); }
+.tab-btn.active { background: var(--bg-elevated); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.tab-btn.active .tab-icon { opacity: 1; }
+.tab-icon { font-size: 16px; opacity: 0.5; transition: opacity 0.2s; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* === NUTRITION TAB === */
+.supps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.supp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.supp-card:hover { border-color: var(--border-light); }
+.supp-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.supp-card.gaba::before { background: linear-gradient(90deg, #A855F7, #7C3AED); }
+.supp-card.creatina::before { background: linear-gradient(90deg, var(--fire), #FF9F43); }
+.supp-card.omega::before { background: linear-gradient(90deg, var(--blue), #0EA5E9); }
+.supp-card.colageno::before { background: linear-gradient(90deg, var(--accent), #34D399); }
+.supp-card.d3k::before { background: linear-gradient(90deg, var(--amber), #F59E0B); }
+.supp-card.magnesio::before { background: linear-gradient(90deg, #8B5CF6, #6366F1); }
+
+.supp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.supp-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.supp-check-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.supp-day-check {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: transparent;
+  gap: 1px;
+}
+.supp-day-check .day-initial {
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--text-ghost);
+  line-height: 1;
+  font-family: 'Outfit', sans-serif;
+}
+.supp-day-check:hover { border-color: var(--accent); background: var(--accent-dim); }
+.supp-day-check.checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.supp-day-check.checked .day-initial { color: var(--bg-deep); }
+.supp-day-check.checked::after {
+  content: '✓';
+  color: var(--bg-deep);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.supp-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+.supp-timing {
+  font-size: 11px;
+  color: var(--text-ghost);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* MEAL PLAN */
+.meal-week-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.meal-week-selector button {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+  color: var(--text-mid);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.meal-week-selector button:hover { border-color: var(--accent); color: var(--accent); }
+.meal-week-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 120px;
+  text-align: center;
+}
+
+.meal-macros {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.macro-pill {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+.macro-pill.cal { background: var(--fire-dim); color: var(--fire); }
+.macro-pill.prot { background: var(--accent-dim); color: var(--accent); }
+.macro-pill.carb { background: var(--amber-dim); color: var(--amber); }
+.macro-pill.fat { background: var(--blue-dim); color: var(--blue); }
+
+.meal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.meal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.meal-header:hover { background: var(--bg-card-hover); }
+
+.meal-time {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  width: 50px;
+  flex-shrink: 0;
+}
+
+.meal-icon { font-size: 18px; flex-shrink: 0; }
+
+.meal-name {
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+}
+
+.meal-kcal {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fire);
+  flex-shrink: 0;
+}
+
+.meal-details {
+  display: none;
+  padding: 0 18px 14px 80px;
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.7;
+}
+.meal-card.open .meal-details { display: block; }
+
+.meal-tip {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.6;
+}
+.meal-tip strong { color: var(--amber); }
+
+.water-tracker {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+.water-glasses {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.water-glass {
+  width: 36px;
+  height: 40px;
+  border: 1.5px solid var(--border-light);
+  border-radius: 6px 6px 10px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s;
+  background: transparent;
+}
+.water-glass:hover { border-color: var(--blue); background: var(--blue-dim); }
+.water-glass.filled {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+.water-glass.filled::after { content: '💧'; font-size: 14px; }
+.water-count {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 600px) {
+  .container { padding: 20px 14px 60px; }
+  .header h1 { font-size: 28px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat-value { font-size: 18px; }
+  .week-header { padding: 14px 16px; }
+  .week-protocol { display: none; }
+  .day-row { gap: 10px; }
+  .weight-input-row { flex-direction: column; align-items: stretch; }
+  .weight-input-row input { width: 100%; }
+  .supps-grid { grid-template-columns: 1fr; }
+  .tabs-nav { gap: 2px; }
+  .tab-btn { font-size: 12px; padding: 10px 12px; }
+  .meal-details { padding-left: 18px; }
+}
+
+/* === ANIMATION ON LOAD === */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.header { animation: fadeUp 0.6s ease-out; }
+.master-progress { animation: fadeUp 0.6s ease-out 0.1s both; }
+.journey { animation: fadeUp 0.6s ease-out 0.15s both; }
+.block-divider { animation: fadeUp 0.5s ease-out 0.2s both; }
+.week-card { animation: fadeUp 0.4s ease-out both; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-label">Bio-Hacker Protocol</div>
+    <h1><span class="accent">5KM</span> em 12 <span class="fire">Semanas</span></h1>
+    <p class="header-sub">Potência nas Quadras · Corrida · Força Funcional</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('treino')"><span class="tab-icon">🏋️</span> Treino</button>
+    <button class="tab-btn" onclick="switchTab('nutricao')"><span class="tab-icon">🥗</span> Nutrição</button>
+  </div>
+
+  <!-- TAB: TREINO -->
+  <div class="tab-panel active" id="tab-treino">
+
+  <!-- MASTER PROGRESS -->
+  <div class="master-progress">
+    <div class="progress-header">
+      <span class="progress-title">Progresso Geral</span>
+      <span class="progress-pct" id="masterPct">0%</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="masterBar" style="width:0%"></div>
+    </div>
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value green" id="statWeek">S1</div>
+        <div class="stat-label">Semana</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏃</div>
+        <div class="stat-value orange" id="statRuns">0</div>
+        <div class="stat-label">Corridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏋️</div>
+        <div class="stat-value amber" id="statGym">0</div>
+        <div class="stat-label">Academia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎾</div>
+        <div class="stat-value blue" id="statTennis">0</div>
+        <div class="stat-label">Tênis</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUNNING JOURNEY -->
+  <div class="journey">
+    <div class="journey-title">🛤️ Jornada da Corrida</div>
+    <div class="journey-track" id="journeyTrack"></div>
+    <div class="journey-labels">
+      <span class="journey-label">3min</span>
+      <span class="journey-label">7min</span>
+      <span class="journey-label">15min</span>
+      <span class="journey-label">20min</span>
+      <span class="journey-label" style="color:var(--accent);font-weight:700">5KM</span>
+    </div>
+  </div>
+
+  <!-- WEEKS -->
+  <div id="weeksContainer"></div>
+
+  <!-- WEIGHT TRACKER -->
+  <div class="weight-section">
+    <div class="journey-title">⚖️ Peso Semanal</div>
+    <div class="weight-input-row">
+      <input type="number" id="weightInput" placeholder="98.0" step="0.1" min="50" max="200">
+      <button onclick="addWeight()">Registrar</button>
+    </div>
+    <div class="weight-chart" id="weightChart"></div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="notes-section">
+    <div class="journey-title">📝 Observações</div>
+    <textarea id="notesArea" placeholder="Como se sentiu? Alguma dor? Energia? Qualidade do sono..."></textarea>
+  </div>
+
+  </div><!-- /tab-treino -->
+
+  <!-- TAB: NUTRIÇÃO -->
+  <div class="tab-panel" id="tab-nutricao">
+
+    <!-- ROTINA DIÁRIA -->
+    <div class="routine-card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:24px;">
+      <div class="journey-title" style="margin-bottom:16px">⏰ Rotina Diária de Suplementação</div>
+      <div style="display:grid;grid-template-columns:1fr;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg-elevated);border-radius:var(--radius-sm);">
+          <span style="font-size:20px">🌅</span>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;">Manhã — Jejum</div>
+            <div style="font-size:14px;color:var(--text);margin-top:2px;">Colágeno</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg-elevated);border-radius:var(--radius-sm);">
+          <span style="font-size:20px">☀️</span>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--amber);letter-spacing:1px;text-transform:uppercase;">Manhã</div>
+            <div style="font-size:14px;color:var(--text);margin-top:2px;">Creatina 5g</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg-elevated);border-radius:var(--radius-sm);">
+          <span style="font-size:20px">🍽️</span>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--fire);letter-spacing:1px;text-transform:uppercase;">Almoço — Com gordura</div>
+            <div style="font-size:14px;color:var(--text);margin-top:2px;">Gabaplex 2 cáps + Ca+D3+K 2 cáps + Ômega 3</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">Foco tranquilo · D3 precisa de gordura · combate queda pós-almoço</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg-elevated);border-radius:var(--radius-sm);">
+          <span style="font-size:20px">🌙</span>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#8B5CF6;letter-spacing:1px;text-transform:uppercase;">Noite — 30-60min antes de dormir</div>
+            <div style="font-size:14px;color:var(--text);margin-top:2px;">Magnésio L-Treonato (350mg Mg)</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">Sono profundo · atravessa barreira cerebral · memória</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPLEMENTOS -->
+    <div style="margin-bottom:8px">
+      <div class="journey-title">💊 Suplementação Diária — Checklist</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:16px">Marque os suplementos tomados hoje. Dados salvos por semana.</div>
+    </div>
+
+    <div class="supps-grid" id="suppsGrid"></div>
+
+    <!-- ÁGUA -->
+    <div class="water-tracker">
+      <div class="journey-title">💧 Água (copos de 250ml)</div>
+      <div class="water-glasses" id="waterGlasses"></div>
+      <div class="water-count" id="waterCount">0 de 10 copos (0ml / 2.500ml)</div>
+    </div>
+
+    <!-- CARDÁPIO -->
+    <div style="margin-top:28px">
+      <div class="journey-title" id="mealTitle">🍽️ Cardápio Semanal</div>
+      <div class="meal-macros" id="mealMacros"></div>
+      <div class="meal-week-selector">
+        <button onclick="changeMealWeek(-1)">◀</button>
+        <span class="meal-week-label" id="mealWeekLabel">Semana 1</span>
+        <button onclick="changeMealWeek(1)">▶</button>
+      </div>
+      <div id="mealPlanContainer"></div>
+      <div class="meal-tip" id="mealTip"></div>
+    </div>
+
+  </div><!-- /tab-nutricao -->
+
+  <!-- RESET -->
+  <div class="reset-row">
+    <button class="reset-btn" onclick="resetAll()">Resetar todos os dados</button>
+  </div>
+
+</div>
+
+<script>
+// ============================
+// DATA
+// ============================
+const WEEKS = [
+  // BLOCO 1
+  {
+    week: 1, block: 1, title: 'Semana 1',
+    run: 'Correr 3min → Caminhar 2min (6x)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre/goblet', sets: '3 x 10-12' },
+        { name: 'Afundo com halteres', sets: '3 x 10/perna' },
+        { name: 'Prancha abdominal', sets: '3 x 30-40s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 3min → Caminhar 2min (6x) — 30min', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '3 x 10-12' },
+        { name: 'Remada curvada', sets: '3 x 10-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-12' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15/lado' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 3min → Caminhar 2min (6x) — 30min', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 2, block: 1, title: 'Semana 2',
+    run: 'Correr 4min → Caminhar 1,5min (5-6x)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre/goblet', sets: '3 x 10-12' },
+        { name: 'Afundo com halteres', sets: '3 x 10/perna' },
+        { name: 'Prancha abdominal', sets: '3 x 35-45s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 4min → Caminhar 1,5min (5-6x) — 30min', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '3 x 10-12' },
+        { name: 'Remada curvada', sets: '3 x 10-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-12' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15/lado' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 4min → Caminhar 1,5min (5-6x) — 30min', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 3, block: 1, title: 'Semana 3',
+    run: 'Correr 5min → Caminhar 1min (5x)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre/goblet', sets: '3 x 10-12' },
+        { name: 'Afundo com halteres', sets: '3 x 10/perna' },
+        { name: 'Prancha abdominal', sets: '3 x 40-50s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 5min → Caminhar 1min (5x) — 30min', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '3 x 10-12' },
+        { name: 'Remada curvada', sets: '3 x 10-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-12' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15/lado' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 5min → Caminhar 1min (5x) — 30min', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 4, block: 1, title: 'Semana 4',
+    run: 'Correr 7min → Caminhar 1min (4x)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre/goblet', sets: '3 x 10-12' },
+        { name: 'Afundo com halteres', sets: '3 x 10/perna' },
+        { name: 'Prancha abdominal', sets: '3 x 45-60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 7min → Caminhar 1min (4x) — 32min', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '3 x 10-12' },
+        { name: 'Remada curvada', sets: '3 x 10-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-12' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15/lado' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 7min → Caminhar 1min (4x) — 32min', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  // BLOCO 2
+  {
+    week: 5, block: 2, title: 'Semana 5',
+    run: 'Correr 8min → Caminhar 1min (4x)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Prancha abdominal', sets: '4 x 45-60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12-15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 8min → Caminhar 1min (4x) — 36min', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Flexão de punho c/ halter', sets: '3 x 15-20' },
+        { name: 'Extensão de punho c/ halter', sets: '3 x 15-20' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 8min → Caminhar 1min (4x) — 36min', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 6, block: 2, title: 'Semana 6',
+    run: 'Correr 10min → Caminhar 1min (3x)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Prancha abdominal', sets: '4 x 45-60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12-15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 10min → Caminhar 1min (3x) — 33min', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Flexão de punho c/ halter', sets: '3 x 15-20' },
+        { name: 'Extensão de punho c/ halter', sets: '3 x 15-20' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 10min → Caminhar 1min (3x) — 33min', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 7, block: 2, title: 'Semana 7',
+    run: 'Correr 15min → Caminhar 2min → Correr 10min',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Prancha abdominal', sets: '4 x 45-60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12-15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 15min → Caminhar 2min → Correr 10min — 27min', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Flexão de punho c/ halter', sets: '3 x 15-20' },
+        { name: 'Extensão de punho c/ halter', sets: '3 x 15-20' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 15min → Caminhar 2min → Correr 10min — 27min', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 8, block: 2, title: 'Semana 8 — Marco!',
+    run: 'Correr 20min contínuos',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Prancha abdominal', sets: '4 x 45-60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12-15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Correr 20min contínuos — Zona 2', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo — Tronco + Ombros', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Flexão de punho c/ halter', sets: '3 x 15-20' },
+        { name: 'Extensão de punho c/ halter', sets: '3 x 15-20' },
+      ]},
+      { day: 'Sex', type: 'run', desc: 'Correr 20min contínuos — Zona 2', tag: 'zona2' },
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  // BLOCO 3
+  {
+    week: 9, block: 3, title: 'Semana 9',
+    run: 'Trotar 20min contínuos (~2,5-3km)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Prancha abdominal', sets: '4 x 45-60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12-15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Trotar 20min contínuos — Zona 2 (~2,5-3km)', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo + Agilidade', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Escada de agilidade', sets: '3 passadas' },
+        { name: 'Saltos laterais curtos', sets: '3 x 30s' },
+      ]},
+      { day: 'Sex', type: 'gym', desc: 'Treino C — Corpo Inteiro/Potência', tag: 'forca', exercises: [
+        { name: 'Levantamento terra convencional', sets: '4 x 5-8' },
+        { name: 'Arremesso medicine ball', sets: '3 x 10/lado' },
+        { name: 'Salto na caixa (box jump)', sets: '4 x 8' },
+        { name: 'Prancha c/ remada unilateral', sets: '3 x 10-12/lado' },
+      ]},
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 10, block: 3, title: 'Semana 10',
+    run: 'Trotar 25min contínuos (~3-3,5km)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Prancha abdominal', sets: '4 x 45-60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 12-15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Trotar 25min contínuos — Zona 2 (~3-3,5km)', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo + Agilidade', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Escada de agilidade', sets: '3 passadas' },
+        { name: 'Exercício do quadrado', sets: '3 x 30s' },
+      ]},
+      { day: 'Sex', type: 'gym', desc: 'Treino C — Corpo Inteiro/Potência', tag: 'forca', exercises: [
+        { name: 'Levantamento terra convencional', sets: '4 x 5-8' },
+        { name: 'Arremesso medicine ball', sets: '3 x 10/lado' },
+        { name: 'Salto na caixa (box jump)', sets: '4 x 8' },
+        { name: 'Flexão c/ pliometria', sets: '3 x máximo' },
+        { name: 'Prancha c/ remada unilateral', sets: '3 x 10-12/lado' },
+      ]},
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 11, block: 3, title: 'Semana 11',
+    run: 'Trotar 30min contínuos (~3,5-4km)',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Agachamento lateral', sets: '3 x 10-12/lado' },
+        { name: 'Prancha abdominal', sets: '4 x 60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: 'Trotar 30min contínuos — Zona 2 (~3,5-4km)', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo + Agilidade', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Escada de agilidade', sets: '3 passadas' },
+        { name: 'Saltos laterais curtos', sets: '3 x 30s' },
+      ]},
+      { day: 'Sex', type: 'gym', desc: 'Treino C — Corpo Inteiro/Potência', tag: 'forca', exercises: [
+        { name: 'Levantamento terra convencional', sets: '4 x 5-8' },
+        { name: 'Arremesso medicine ball', sets: '3 x 10/lado' },
+        { name: 'Salto na caixa (box jump)', sets: '4 x 8' },
+        { name: 'Flexão c/ pliometria', sets: '3 x máximo' },
+        { name: 'Prancha c/ remada unilateral', sets: '3 x 10-12/lado' },
+      ]},
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total' },
+    ]
+  },
+  {
+    week: 12, block: 3, title: 'Semana 12 — FINAL 🏁',
+    run: '5KM sem parar!',
+    days: [
+      { day: 'Seg', type: 'gym', desc: 'Treino A Completo — Pernas + Core', tag: 'forca', exercises: [
+        { name: 'Agachamento livre', sets: '4 x 8-10' },
+        { name: 'Afundo com halteres', sets: '3 x 10-12/perna' },
+        { name: 'Levantamento terra romeno', sets: '3 x 10-12' },
+        { name: 'Agachamento lateral', sets: '3 x 10-12/lado' },
+        { name: 'Prancha abdominal', sets: '4 x 60s' },
+        { name: 'Rotação tronco c/ cabo', sets: '3 x 15/lado' },
+      ]},
+      { day: 'Ter', type: 'tennis', desc: 'Aula de tênis', tag: 'match' },
+      { day: 'Qua', type: 'run', desc: '🏁 CORRER 5KM — sem parar, ritmo livre!', tag: 'zona2' },
+      { day: 'Qui', type: 'gym', desc: 'Treino B Completo + Agilidade', tag: 'forca', exercises: [
+        { name: 'Supino inclinado c/ halteres', sets: '4 x 8-12' },
+        { name: 'Remada curvada', sets: '4 x 8-12' },
+        { name: 'Desenvolvimento ombros', sets: '3 x 10-15' },
+        { name: 'Manguito rotador (elástico)', sets: '3 x 15-20/lado' },
+        { name: 'Escada de agilidade', sets: '3 passadas' },
+      ]},
+      { day: 'Sex', type: 'gym', desc: 'Treino C — Corpo Inteiro/Potência', tag: 'forca', exercises: [
+        { name: 'Levantamento terra convencional', sets: '4 x 5-8' },
+        { name: 'Arremesso medicine ball', sets: '3 x 10/lado' },
+        { name: 'Salto na caixa (box jump)', sets: '4 x 8' },
+        { name: 'Flexão c/ pliometria', sets: '3 x máximo' },
+        { name: 'Prancha c/ remada unilateral', sets: '3 x 10-12/lado' },
+      ]},
+      { day: 'Sáb', type: 'tennis', desc: 'Jogo de simples/duplas — comemoração!', tag: 'match' },
+      { day: 'Dom', type: 'rest', desc: 'Descanso total — você conseguiu!' },
+    ]
+  },
+];
+
+const BLOCK_NAMES = {
+  1: { label: 'Bloco 1 — Fundação', meta: 'Semanas 1-4 · Consolidar base aeróbica, chegar a 7min contínuos' },
+  2: { label: 'Bloco 2 — Construção', meta: 'Semanas 5-8 · Treinos completos, correr 20min contínuos' },
+  3: { label: 'Bloco 3 — Conquista', meta: 'Semanas 9-12 · Estrutura completa, conquistar os 5km' },
+};
+
+// ============================
+// STATE
+// ============================
+const STORAGE_KEY = 'biohacker_tracker_v1';
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+if (!state.checks) state.checks = {};
+if (!state.weights) state.weights = [];
+if (!state.notes) state.notes = '';
+if (!state.currentWeek) state.currentWeek = 1;
+
+// ============================
+// RENDER
+// ============================
+function render() {
+  renderWeeks();
+  renderJourney();
+  renderStats();
+  renderMasterProgress();
+  renderWeightChart();
+  document.getElementById('notesArea').value = state.notes || '';
+}
+
+function renderWeeks() {
+  const container = document.getElementById('weeksContainer');
+  container.innerHTML = '';
+  let lastBlock = 0;
+
+  WEEKS.forEach((w, wi) => {
+    // Block divider
+    if (w.block !== lastBlock) {
+      lastBlock = w.block;
+      const divider = document.createElement('div');
+      divider.className = `block-divider b${w.block}`;
+      divider.innerHTML = `<span class="block-badge b${w.block}">${BLOCK_NAMES[w.block].label}</span>`;
+      divider.style.animationDelay = `${0.2 + wi * 0.03}s`;
+      container.appendChild(divider);
+
+      const meta = document.createElement('div');
+      meta.className = 'block-meta';
+      meta.textContent = BLOCK_NAMES[w.block].meta;
+      container.appendChild(meta);
+    }
+
+    const card = document.createElement('div');
+    const isActive = w.week === state.currentWeek;
+    const doneCount = w.days.filter((_, di) => state.checks[`${w.week}-${di}`]).length;
+    const activeDays = w.days.filter(d => d.type !== 'rest').length;
+    const doneDays = w.days.filter((d, di) => d.type !== 'rest' && state.checks[`${w.week}-${di}`]).length;
+    const isCompleted = doneDays === activeDays;
+
+    card.className = `week-card${isActive ? ' active' : ''}${isCompleted ? ' completed' : ''}`;
+    card.style.animationDelay = `${0.2 + wi * 0.04}s`;
+    card.id = `week-${w.week}`;
+
+    // Mini dots
+    let dotsHtml = '<div class="week-progress-mini">';
+    w.days.forEach((d, di) => {
+      if (d.type === 'rest') return;
+      const isDone = state.checks[`${w.week}-${di}`];
+      dotsHtml += `<div class="dot${isDone ? ' done' : ''}"></div>`;
+    });
+    dotsHtml += '</div>';
+
+    card.innerHTML = `
+      <div class="week-header" onclick="toggleWeek(${w.week})">
+        <div class="week-left">
+          <div class="week-number">S${w.week}</div>
+          <div class="week-info">
+            <h3>${w.title}</h3>
+            <div class="week-protocol">🏃 ${w.run}</div>
+          </div>
+        </div>
+        <div class="week-right">
+          ${dotsHtml}
+          <span class="chevron">▶</span>
+        </div>
+      </div>
+      <div class="week-body">
+        ${w.days.map((d, di) => renderDay(w.week, d, di)).join('')}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  // Auto-open active week
+  const activeCard = document.getElementById(`week-${state.currentWeek}`);
+  if (activeCard) activeCard.classList.add('open');
+}
+
+function renderDay(weekNum, d, di) {
+  const key = `${weekNum}-${di}`;
+  const checked = state.checks[key];
+  const isRest = d.type === 'rest';
+
+  let exercisesHtml = '';
+  if (d.exercises && d.exercises.length) {
+    exercisesHtml = `
+      <details class="exercise-detail">
+        <summary>Ver exercícios (${d.exercises.length})</summary>
+        ${d.exercises.map(e => `<div class="ex-row"><span class="ex-name">${e.name}</span><span class="ex-sets">${e.sets}</span></div>`).join('')}
+      </details>
+    `;
+  }
+
+  let tagHtml = '';
+  if (d.tag) {
+    tagHtml = `<span class="day-tag ${d.tag}">${d.tag === 'zona2' ? 'Zona 2' : d.tag === 'forca' ? 'Força' : 'Match'}</span>`;
+  }
+
+  return `
+    <div class="day-row">
+      ${isRest ? '<div style="width:22px"></div>' : `<div class="day-check${checked ? ' checked' : ''}" onclick="toggleCheck('${key}', event)"></div>`}
+      <div class="day-content">
+        <div class="day-label ${d.type}">${d.day} · ${d.type === 'run' ? 'Corrida' : d.type === 'gym' ? 'Academia' : d.type === 'tennis' ? 'Tênis' : 'Descanso'}</div>
+        <div class="day-desc">${d.desc}</div>
+        ${tagHtml}
+        ${exercisesHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderJourney() {
+  const track = document.getElementById('journeyTrack');
+  let html = '';
+  for (let i = 1; i <= 12; i++) {
+    const weekDays = WEEKS[i-1].days;
+    const activeDays = weekDays.filter(d => d.type !== 'rest');
+    const doneDays = activeDays.filter((d, di) => {
+      const dayIndex = weekDays.indexOf(d);
+      return state.checks[`${i}-${dayIndex}`];
+    }).length;
+    const isCompleted = doneDays === activeDays.length;
+    const isCurrent = i === state.currentWeek;
+    html += `<div class="journey-dot${isCompleted ? ' done' : ''}${isCurrent ? ' current' : ''}" title="Semana ${i}"></div>`;
+  }
+  track.innerHTML = html;
+}
+
+function renderStats() {
+  // Current week
+  document.getElementById('statWeek').textContent = `S${state.currentWeek}`;
+
+  // Count totals
+  let runs = 0, gym = 0, tennis = 0;
+  WEEKS.forEach(w => {
+    w.days.forEach((d, di) => {
+      if (state.checks[`${w.week}-${di}`]) {
+        if (d.type === 'run') runs++;
+        if (d.type === 'gym') gym++;
+        if (d.type === 'tennis') tennis++;
+      }
+    });
+  });
+
+  document.getElementById('statRuns').textContent = runs;
+  document.getElementById('statGym').textContent = gym;
+  document.getElementById('statTennis').textContent = tennis;
+}
+
+function renderMasterProgress() {
+  let totalActive = 0, totalDone = 0;
+  WEEKS.forEach(w => {
+    w.days.forEach((d, di) => {
+      if (d.type !== 'rest') {
+        totalActive++;
+        if (state.checks[`${w.week}-${di}`]) totalDone++;
+      }
+    });
+  });
+
+  const pct = totalActive > 0 ? Math.round((totalDone / totalActive) * 100) : 0;
+  document.getElementById('masterPct').textContent = `${pct}%`;
+  document.getElementById('masterBar').style.width = `${pct}%`;
+}
+
+function renderWeightChart() {
+  const chart = document.getElementById('weightChart');
+  const weights = state.weights || [];
+  if (weights.length === 0) {
+    chart.innerHTML = '<span style="font-size:13px;color:var(--text-ghost);padding:20px 0">Nenhum registro ainda</span>';
+    return;
+  }
+
+  const vals = weights.map(w => w.value);
+  const min = Math.min(...vals) - 1;
+  const max = Math.max(...vals) + 1;
+  const range = max - min || 1;
+
+  chart.innerHTML = weights.map((w, i) => {
+    const pct = ((w.value - min) / range) * 100;
+    const date = new Date(w.date);
+    const label = `${date.getDate()}/${date.getMonth()+1}`;
+    return `<div class="weight-bar" style="height:${Math.max(pct, 5)}%">
+      <span class="weight-bar-val">${w.value}</span>
+      <span class="weight-bar-label">${label}</span>
+    </div>`;
+  }).join('');
+}
+
+// ============================
+// ACTIONS
+// ============================
+function toggleWeek(weekNum) {
+  const card = document.getElementById(`week-${weekNum}`);
+  card.classList.toggle('open');
+}
+
+function toggleCheck(key, event) {
+  event.stopPropagation();
+  state.checks[key] = !state.checks[key];
+
+  // Auto-advance current week
+  const currentWeekData = WEEKS[state.currentWeek - 1];
+  if (currentWeekData) {
+    const activeDays = currentWeekData.days.filter(d => d.type !== 'rest');
+    const doneDays = activeDays.filter((d, di) => {
+      const dayIndex = currentWeekData.days.indexOf(d);
+      return state.checks[`${state.currentWeek}-${dayIndex}`];
+    }).length;
+    if (doneDays === activeDays.length && state.currentWeek < 12) {
+      state.currentWeek++;
+    }
+  }
+
+  saveState(state);
+  render();
+}
+
+function addWeight() {
+  const input = document.getElementById('weightInput');
+  const val = parseFloat(input.value);
+  if (!val || val < 50 || val > 200) return;
+
+  state.weights.push({ value: val, date: new Date().toISOString() });
+  saveState(state);
+  input.value = '';
+  renderWeightChart();
+}
+
+function resetAll() {
+  if (confirm('Tem certeza? Isso apagará TODO o progresso registrado.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = { checks: {}, weights: [], notes: '', currentWeek: 1 };
+    render();
+  }
+}
+
+// Notes autosave
+document.getElementById('notesArea').addEventListener('input', function() {
+  state.notes = this.value;
+  saveState(state);
+});
+
+// ============================
+// TABS
+// ============================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
+  if (tab === 'nutricao') {
+    renderSupplements();
+    renderWater();
+    renderMealPlan();
+  }
+}
+
+// ============================
+// SUPPLEMENTS
+// ============================
+const SUPPLEMENTS = [
+  { id: 'colageno', name: 'Colágeno', desc: 'Recuperação articular — suporte para o ombro', timing: 'Manhã · em jejum', cssClass: 'colageno', icon: '🦴' },
+  { id: 'creatina', name: 'Creatina', desc: 'Força muscular, energia celular, cognição', timing: 'Manhã · 5g/dia', cssClass: 'creatina', icon: '💪' },
+  { id: 'gaba', name: 'Gabaplex (2 cáps)', desc: 'GABA 500mg · Glicina 500mg · Tirosina 200mg · Taurina 200mg · Teanina 100mg', timing: 'Almoço · foco tranquilo pós-almoço', cssClass: 'gaba', icon: '🧠' },
+  { id: 'omega', name: 'Ômega 3', desc: 'Anti-inflamatório, cardiovascular — TG a 253', timing: 'Almoço · 1-2 cáps (com gordura)', cssClass: 'omega', icon: '🐟' },
+  { id: 'd3k', name: 'Ca+D3+K (2 cáps)', desc: 'D3 4.000UI · K 130µg · Ca 1.600mg — Vit D a 24.6', timing: 'Almoço · com gordura (lipossolúvel)', cssClass: 'd3k', icon: '☀️' },
+  { id: 'magnesio', name: 'Magnésio L-Treonato', desc: 'Sono profundo, memória, neuroproteção — 350mg Mg', timing: 'Noite · 30-60min antes de dormir', cssClass: 'magnesio', icon: '🌙' },
+];
+
+const DAY_INITIALS = ['S','T','Q','Q','S','S','D'];
+
+function getWeekKey() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 1);
+  const weekNum = Math.ceil(((now - start) / 86400000 + start.getDay() + 1) / 7);
+  return `${now.getFullYear()}-W${weekNum}`;
+}
+
+function renderSupplements() {
+  const grid = document.getElementById('suppsGrid');
+  const weekKey = getWeekKey();
+  if (!state.supps) state.supps = {};
+  if (!state.supps[weekKey]) state.supps[weekKey] = {};
+
+  grid.innerHTML = SUPPLEMENTS.map(s => {
+    const suppState = state.supps[weekKey][s.id] || [false,false,false,false,false,false,false];
+    const takenCount = suppState.filter(Boolean).length;
+
+    return `
+      <div class="supp-card ${s.cssClass}">
+        <div class="supp-header">
+          <span class="supp-name">${s.icon} ${s.name}</span>
+          <span style="font-size:12px;color:var(--text-dim);font-family:'Outfit',sans-serif;font-weight:600">${takenCount}/7</span>
+        </div>
+        <div class="supp-desc">${s.desc}</div>
+        <div class="supp-timing">${s.timing}</div>
+        <div class="supp-check-row">
+          ${DAY_INITIALS.map((d, i) => `
+            <div class="supp-day-check${suppState[i] ? ' checked' : ''}" onclick="toggleSupp('${s.id}',${i})">
+              <span class="day-initial">${d}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleSupp(suppId, dayIndex) {
+  const weekKey = getWeekKey();
+  if (!state.supps) state.supps = {};
+  if (!state.supps[weekKey]) state.supps[weekKey] = {};
+  if (!state.supps[weekKey][suppId]) state.supps[weekKey][suppId] = [false,false,false,false,false,false,false];
+  state.supps[weekKey][suppId][dayIndex] = !state.supps[weekKey][suppId][dayIndex];
+  saveState(state);
+  renderSupplements();
+}
+
+// ============================
+// WATER
+// ============================
+function getTodayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
+}
+
+function renderWater() {
+  const container = document.getElementById('waterGlasses');
+  const todayKey = getTodayKey();
+  if (!state.water) state.water = {};
+  const count = state.water[todayKey] || 0;
+
+  let html = '';
+  for (let i = 0; i < 10; i++) {
+    html += `<div class="water-glass${i < count ? ' filled' : ''}" onclick="toggleWater(${i})"></div>`;
+  }
+  container.innerHTML = html;
+  document.getElementById('waterCount').textContent = `${count} de 10 copos (${count * 250}ml / 2.500ml)`;
+}
+
+function toggleWater(index) {
+  const todayKey = getTodayKey();
+  if (!state.water) state.water = {};
+  const current = state.water[todayKey] || 0;
+  state.water[todayKey] = (index + 1 === current) ? index : index + 1;
+  saveState(state);
+  renderWater();
+}
+
+// ============================
+// MEAL PLANS — Progressão Jejum Jamnadas
+// ============================
+let currentMealWeek = 1;
+
+const MEAL_PLANS = [
+  // FASE 1: JEJUM 12:12 (Sem 1-6) · 08h-20h · 5 refeições · ~1500 kcal
+  {
+    week: 1, label: 'Semana 1 — 12:12 Adaptação',
+    phase: '12:12', window: '08h–20h', targetKcal: 1500, protein: 140, carbs: 100, fat: 55,
+    tip: 'Primeira semana de jejum 12:12. Feche a cozinha às 20h. Café a partir das 8h. Sem snacks depois do jantar — chá sem açúcar ok.',
+    meals: [
+      { time: '08:00', icon: '☀️', name: '2 ovos mexidos + 1 fatia pão integral + café preto', kcal: 280, detail: '2 ovos (150kcal) · pão integral (80kcal) · azeite spray (30kcal) · café s/ açúcar (20kcal)' },
+      { time: '10:00', icon: '🍎', name: '1 maçã + 10 castanhas de caju', kcal: 180, detail: 'Maçã (80kcal) · castanhas (100kcal)' },
+      { time: '12:30', icon: '🍗', name: '150g frango grelhado + 3 col. arroz + salada', kcal: 450, detail: '150g frango (165kcal) · arroz (130kcal) · salada verde (30kcal) · azeite (90kcal) · feijão (35kcal). Gabaplex + Ômega 3 + Ca+D3+K.' },
+      { time: '16:00', icon: '🥤', name: '1 scoop whey + 1 banana', kcal: 230, detail: 'Whey 30g (120kcal) · banana (110kcal). Pós-treino.' },
+      { time: '19:30', icon: '🥩', name: '130g carne moída + abobrinha + purê', kcal: 360, detail: '130g carne moída magra (200kcal) · abobrinha (40kcal) · purê de batata (120kcal). Última refeição!' },
+    ]
+  },
+  { week: 2, label: 'Semana 2 — 12:12 Variação', phase: '12:12', window: '08h–20h', targetKcal: 1500, protein: 140, carbs: 95, fat: 58,
+    tip: '12:12 natural? Ótimo. Foque em cortar açúcar (Quaresma). Gabaplex no almoço ajuda a não beliscar.',
+    meals: [
+      { time: '08:00', icon: '☀️', name: 'Omelete 2 ovos c/ espinafre + café', kcal: 260, detail: '2 ovos (150kcal) · espinafre (15kcal) · azeite (45kcal) · café (20kcal) · cottage (30kcal)' },
+      { time: '10:00', icon: '🍌', name: '1 banana + pasta de amendoim', kcal: 210, detail: 'Banana (110kcal) · pasta amendoim (100kcal)' },
+      { time: '12:30', icon: '🐟', name: '150g tilápia + batata doce + brócolis', kcal: 420, detail: '150g tilápia (150kcal) · batata doce (90kcal) · brócolis (40kcal) · azeite (90kcal) · salada (50kcal)' },
+      { time: '16:00', icon: '🥤', name: '1 scoop whey + 5 morangos', kcal: 150, detail: 'Whey (120kcal) · morangos (30kcal)' },
+      { time: '19:30', icon: '🥚', name: 'Wrap integral c/ frango + cottage', kcal: 380, detail: 'Tortilla integral (120kcal) · frango (110kcal) · cottage (60kcal) · tomate + alface (30kcal) · temperos (60kcal)' },
+    ]
+  },
+  { week: 3, label: 'Semana 3 — 12:12 Consolidação', phase: '12:12', window: '08h–20h', targetKcal: 1500, protein: 142, carbs: 102, fat: 54,
+    tip: 'Gabaplex ~2 semanas de uso. Observe se impulso por doce diminuiu. Registre no diário.',
+    meals: [
+      { time: '08:00', icon: '☀️', name: 'Iogurte grego + granola s/ açúcar + kiwi', kcal: 270, detail: 'Iogurte grego 170g (100kcal) · granola s/ açúcar (110kcal) · kiwi (60kcal)' },
+      { time: '10:00', icon: '🥜', name: '1 pera + 15 amêndoas', kcal: 190, detail: 'Pera (80kcal) · amêndoas (110kcal)' },
+      { time: '12:30', icon: '🥩', name: '150g patinho + arroz + feijão + salada', kcal: 470, detail: '150g patinho (180kcal) · arroz (130kcal) · feijão (70kcal) · salada + azeite (90kcal)' },
+      { time: '16:00', icon: '🥤', name: '1 scoop whey + aveia', kcal: 190, detail: 'Whey (120kcal) · aveia (70kcal)' },
+      { time: '19:30', icon: '🍗', name: 'Sobrecoxa s/ pele + legumes assados', kcal: 380, detail: 'Sobrecoxas s/ pele (220kcal) · legumes assados (120kcal) · temperos (40kcal)' },
+    ]
+  },
+  { week: 4, label: 'Semana 4 — 12:12 + Primeiro 24h', phase: '12:12', window: '08h–20h', targetKcal: 1500, protein: 138, carbs: 98, fat: 56,
+    tip: '⚡ Escolha 1 dia para jejum de 24h (jantar dom → café ter). Água + eletrólitos. Outros dias: 12:12.',
+    meals: [
+      { time: '08:00', icon: '☀️', name: 'Tapioca c/ ovo + queijo branco + café', kcal: 300, detail: 'Tapioca (120kcal) · ovo (75kcal) · queijo branco (60kcal) · café (20kcal) · tomate (25kcal)' },
+      { time: '10:00', icon: '🍊', name: '1 laranja + 10 nozes', kcal: 200, detail: 'Laranja (60kcal) · nozes (140kcal)' },
+      { time: '12:30', icon: '🐟', name: '150g salmão + quinoa + salada', kcal: 460, detail: '150g salmão (240kcal) · quinoa (100kcal) · salada + limão (40kcal) · azeite (80kcal)' },
+      { time: '16:00', icon: '🥤', name: '1 scoop whey + banana', kcal: 230, detail: 'Whey (120kcal) · banana (110kcal)' },
+      { time: '19:30', icon: '🥚', name: '3 ovos cozidos + salada grão-de-bico', kcal: 310, detail: '3 ovos (225kcal) · grão-de-bico (50kcal) · tomate + azeite (35kcal)' },
+    ]
+  },
+  { week: 5, label: 'Semana 5 — 12:12 Pós-Quaresma', phase: '12:12', window: '08h–20h', targetKcal: 1500, protein: 140, carbs: 96, fat: 57,
+    tip: 'Pós-Quaresma! Verdadeiro teste. Continue sem açúcar — Gabaplex + 5 semanas de hábito do seu lado.',
+    meals: [
+      { time: '08:00', icon: '☀️', name: 'Panqueca proteica (aveia + ovo) + café', kcal: 310, detail: 'Aveia (70kcal) · 2 ovos (150kcal) · ½ banana (55kcal) · café (20kcal) · canela' },
+      { time: '10:00', icon: '🍎', name: '1 maçã + pasta de amendoim', kcal: 180, detail: 'Maçã (80kcal) · pasta amendoim (100kcal)' },
+      { time: '12:30', icon: '🍗', name: '150g frango + arroz integral + legumes', kcal: 440, detail: '150g frango (165kcal) · arroz integral (130kcal) · brócolis + cenoura (55kcal) · azeite (90kcal)' },
+      { time: '16:00', icon: '🥤', name: '1 scoop whey + morangos', kcal: 150, detail: 'Whey (120kcal) · morangos (30kcal)' },
+      { time: '19:30', icon: '🥩', name: '130g alcatra + couve-flor gratinada light', kcal: 420, detail: '130g alcatra (200kcal) · couve-flor (40kcal) · requeijão light (60kcal) · parmesão (80kcal) · temperos (40kcal)' },
+    ]
+  },
+  { week: 6, label: 'Semana 6 — 12:12 Final + 24h', phase: '12:12', window: '08h–20h', targetKcal: 1500, protein: 136, carbs: 94, fat: 58,
+    tip: '⚡ Segundo jejum 24h. Última semana de 12:12 — próxima: transição para 14:10.',
+    meals: [
+      { time: '08:00', icon: '☀️', name: 'Omelete 3 claras + 1 gema + espinafre', kcal: 240, detail: '3 claras (50kcal) · gema (55kcal) · espinafre (15kcal) · pão integral (80kcal) · café (20kcal) · azeite (20kcal)' },
+      { time: '10:00', icon: '🥜', name: 'Mix oleaginosas + 1 pera', kcal: 200, detail: 'Mix 20g (120kcal) · pera (80kcal)' },
+      { time: '12:30', icon: '🐟', name: '150g tilápia + purê mandioquinha + salada', kcal: 430, detail: '150g tilápia (150kcal) · purê (130kcal) · salada (60kcal) · azeite (90kcal)' },
+      { time: '16:00', icon: '🥤', name: '1 scoop whey + aveia', kcal: 190, detail: 'Whey (120kcal) · aveia (70kcal)' },
+      { time: '19:30', icon: '🍗', name: 'Frango recheado cottage + tomate assado', kcal: 370, detail: '150g frango (165kcal) · cottage (60kcal) · tomate (30kcal) · temperos (25kcal) · azeite (90kcal)' },
+    ]
+  },
+  // FASE 2: TRANSIÇÃO 14:10 (Sem 7-8) · 10h-20h · 4 refeições · ~1600 kcal
+  { week: 7, label: 'Semana 7 — 14:10 Transição', phase: '14:10', window: '10h–20h', targetKcal: 1600, protein: 148, carbs: 105, fat: 62,
+    tip: 'Mudança: café atrasado para 10h. Sem snack manhã. Almoço robusto. Estendendo queima de gordura.',
+    meals: [
+      { time: '10:00', icon: '☀️', name: 'Brunch: 2 ovos + abacate + pão integral + café', kcal: 400, detail: '2 ovos (150kcal) · ¼ abacate (80kcal) · pão integral (80kcal) · café (20kcal) · tomate (25kcal) · azeite (45kcal). Colágeno 30min antes.' },
+      { time: '13:00', icon: '🥩', name: '180g maminha + arroz + feijão + salada', kcal: 530, detail: '180g maminha (250kcal) · arroz (130kcal) · feijão (70kcal) · salada + azeite (80kcal). Gabaplex + Ômega 3 + Ca+D3+K.' },
+      { time: '16:30', icon: '🥤', name: 'Whey + banana + aveia', kcal: 300, detail: 'Whey (120kcal) · banana (110kcal) · aveia (70kcal). Pós-treino.' },
+      { time: '19:30', icon: '🐟', name: 'Salada: atum + ovo + folhas + grão-de-bico', kcal: 370, detail: 'Atum (120kcal) · 2 ovos (150kcal) · folhas (20kcal) · grão-de-bico (40kcal) · limão + azeite (40kcal)' },
+    ]
+  },
+  { week: 8, label: 'Semana 8 — 14:10 Consolidação', phase: '14:10', window: '10h–20h', targetKcal: 1600, protein: 150, carbs: 100, fat: 64,
+    tip: 'Se confortável, tente 1 dia de 16:8 (almoço às 12h). Corpo vai te dizer se está pronto.',
+    meals: [
+      { time: '10:00', icon: '☀️', name: 'Tapioca proteica + whey + café', kcal: 380, detail: 'Tapioca (120kcal) · ½ whey (60kcal) · ½ banana (55kcal) · pasta amendoim (55kcal) · café (20kcal) · canela. Colágeno 30min antes.' },
+      { time: '13:00', icon: '🐟', name: '180g salmão + batata doce + brócolis', kcal: 520, detail: '180g salmão (290kcal) · batata doce (70kcal) · brócolis (40kcal) · azeite (80kcal) · limão (40kcal). Gabaplex + Ômega 3 + Ca+D3+K.' },
+      { time: '16:30', icon: '🥤', name: 'Whey + aveia + castanhas', kcal: 310, detail: 'Whey (120kcal) · aveia (70kcal) · castanhas do Pará (120kcal) — selênio para tireoide.' },
+      { time: '19:30', icon: '🍗', name: 'Frango desfiado + legumes no wok', kcal: 390, detail: '150g frango (165kcal) · legumes (60kcal) · shoyu + gengibre (15kcal) · azeite gergelim (90kcal) · arroz (60kcal)' },
+    ]
+  },
+  // FASE 3: JEJUM 16:8 (Sem 9-12) · 12h-20h · 3 refeições · ~1700 kcal
+  { week: 9, label: 'Semana 9 — 16:8 Início', phase: '16:8', window: '12h–20h', targetKcal: 1700, protein: 155, carbs: 110, fat: 68,
+    tip: 'Sem café da manhã! Colágeno + creatina com água pela manhã. Café preto ok. Primeira refeição 12h — proteína. 16h queimando gordura!',
+    meals: [
+      { time: '12:00', icon: '🥩', name: '180g patinho + arroz + lentilha + salada', kcal: 580, detail: '180g patinho (215kcal) · arroz (130kcal) · lentilha (105kcal) · salada grande (40kcal) · azeite (90kcal). Quebra o jejum! Gabaplex + Ômega 3 + Ca+D3+K.' },
+      { time: '16:00', icon: '🥤', name: 'Whey + banana + aveia + pasta amendoim', kcal: 420, detail: 'Whey (120kcal) · banana (110kcal) · aveia (70kcal) · pasta amendoim (120kcal). Pós-treino.' },
+      { time: '19:30', icon: '🐟', name: '150g peixe branco + purê abóbora + salada', kcal: 400, detail: 'Peixe (120kcal) · purê abóbora (130kcal) · salada (40kcal) · azeite (70kcal) · ovo cozido (40kcal). Última — leve.' },
+    ]
+  },
+  { week: 10, label: 'Semana 10 — 16:8 Ritmo', phase: '16:8', window: '12h–20h', targetKcal: 1700, protein: 158, carbs: 108, fat: 66,
+    tip: 'Treino no final do jejum (manhã) maximiza GH. Experimente treinar 11h e quebrar jejum 12h com proteína.',
+    meals: [
+      { time: '12:00', icon: '🍗', name: '180g frango + quinoa + legumes + abacate', kcal: 600, detail: '180g frango (195kcal) · quinoa (100kcal) · legumes grelhados (85kcal) · ¼ abacate (80kcal) · azeite (90kcal) · feijão (50kcal). Gabaplex + Ômega 3 + Ca+D3+K.' },
+      { time: '16:00', icon: '🥤', name: 'Whey + banana + castanhas + aveia', kcal: 410, detail: 'Whey (120kcal) · banana (110kcal) · castanhas (110kcal) · aveia (70kcal)' },
+      { time: '19:30', icon: '🥚', name: '3 ovos + salada caprese + pão integral', kcal: 450, detail: '3 ovos (225kcal) · tomate + muçarela búfala (100kcal) · manjericão + azeite (60kcal) · pão integral (65kcal)' },
+    ]
+  },
+  { week: 11, label: 'Semana 11 — 16:8 + 24h Mensal', phase: '16:8', window: '12h–20h', targetKcal: 1700, protein: 155, carbs: 112, fat: 65,
+    tip: '⚡ Jejum 24h nesta semana (1x). Outros dias: 16:8. Você já é veterano — confie no processo.',
+    meals: [
+      { time: '12:00', icon: '🐟', name: '180g salmão + arroz integral + brócolis + abacate', kcal: 620, detail: '180g salmão (290kcal) · arroz integral (130kcal) · brócolis (40kcal) · ¼ abacate (80kcal) · limão + azeite (80kcal). Gabaplex + Ômega 3 + Ca+D3+K.' },
+      { time: '16:00', icon: '🥤', name: 'Whey + aveia + frutas vermelhas + amendoim', kcal: 380, detail: 'Whey (120kcal) · aveia (70kcal) · frutas vermelhas (50kcal) · pasta amendoim (100kcal) · iogurte grego 50g (40kcal)' },
+      { time: '19:30', icon: '🥩', name: '150g alcatra + espinafre + batata doce', kcal: 430, detail: '150g alcatra (200kcal) · espinafre refogado (40kcal) · batata doce (70kcal) · azeite (90kcal) · tomate (30kcal)' },
+    ]
+  },
+  { week: 12, label: 'Semana 12 — 16:8 Consolidado 🔥', phase: '16:8', window: '12h–20h', targetKcal: 1700, protein: 160, carbs: 105, fat: 68,
+    tip: '🔥 12 semanas! 16:8 é seu novo normal. Exames Jun/2026. Meta: TG < 200, insulina < 25, peso ~90kg.',
+    meals: [
+      { time: '12:00', icon: '🐟', name: '180g salmão + quinoa + salada completa', kcal: 600, detail: '180g salmão (290kcal) · quinoa (100kcal) · salada completa (50kcal) · azeite + limão (80kcal) · ¼ abacate (80kcal). Comida de campeão! Gabaplex + Ômega 3 + Ca+D3+K.' },
+      { time: '16:00', icon: '🥤', name: 'Whey + banana + aveia + castanhas', kcal: 420, detail: 'Whey (120kcal) · banana (110kcal) · aveia (70kcal) · castanhas (120kcal). Pós-treino.' },
+      { time: '19:30', icon: '🥩', name: 'Celebração: 150g picanha magra + salada', kcal: 410, detail: '150g picanha magra (250kcal) · salada completa (60kcal) · azeite + vinagre balsâmico (100kcal). Você mereceu! 🎉' },
+    ]
+  },
+];
+
+function renderMealPlan() {
+  const container = document.getElementById('mealPlanContainer');
+  const plan = MEAL_PLANS[currentMealWeek - 1];
+  document.getElementById('mealWeekLabel').textContent = plan.label;
+
+  // Update title and macros dynamically
+  document.getElementById('mealTitle').innerHTML = '🍽️ Cardápio Semanal — Jejum ' + plan.phase;
+  document.getElementById('mealMacros').innerHTML =
+    '<span class="macro-pill cal">' + plan.targetKcal + ' kcal</span>' +
+    '<span class="macro-pill prot">' + plan.protein + 'g proteína</span>' +
+    '<span class="macro-pill carb">' + plan.carbs + 'g carbs</span>' +
+    '<span class="macro-pill fat">' + plan.fat + 'g gordura</span>' +
+    '<span class="macro-pill" style="background:rgba(76,154,255,0.12);color:#4C9AFF">⏳ ' + plan.window + '</span>';
+
+  // Update tip
+  document.getElementById('mealTip').innerHTML = '<strong>Semana ' + plan.week + ':</strong> ' + plan.tip;
+
+  const totalKcal = plan.meals.reduce((s, m) => s + m.kcal, 0);
+
+  container.innerHTML = plan.meals.map((m, i) =>
+    '<div class="meal-card" id="meal-' + currentMealWeek + '-' + i + '">' +
+      '<div class="meal-header" onclick="document.getElementById(\'meal-' + currentMealWeek + '-' + i + '\').classList.toggle(\'open\')">' +
+        '<span class="meal-time">' + m.time + '</span>' +
+        '<span class="meal-icon">' + m.icon + '</span>' +
+        '<span class="meal-name">' + m.name + '</span>' +
+        '<span class="meal-kcal">' + m.kcal + ' kcal</span>' +
+      '</div>' +
+      '<div class="meal-details">' + m.detail + '</div>' +
+    '</div>'
+  ).join('') +
+    '<div style="text-align:center;margin-top:12px;font-size:13px;color:var(--text-dim);font-family:\'Outfit\',sans-serif;font-weight:600">' +
+      'Total: <span style="color:var(--fire)">' + totalKcal + ' kcal</span> · Janela: <span style="color:var(--blue)">' + plan.window + '</span>' +
+    '</div>';
+}
+function changeMealWeek(delta) {
+  currentMealWeek = Math.max(1, Math.min(12, currentMealWeek + delta));
+  renderMealPlan();
+}
+
+// Init
+render();
+renderSupplements();
+renderWater();
+renderMealPlan();
+</script>
+</body>
+</html>
